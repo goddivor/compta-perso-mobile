@@ -2,7 +2,7 @@
 // Only the unit owning this area edits this file (and its twin en/home.js).
 export default {
   /* ------------------------------- Accueil ------------------------------- */
-  'home.title': 'Compta Perso',
+  'home.title': 'Argo',
   'home.globalBalance': 'Solde global',
   'home.accounts': 'Comptes',
   'home.manage': 'Gérer',

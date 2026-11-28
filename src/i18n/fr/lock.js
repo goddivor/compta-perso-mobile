@@ -33,7 +33,7 @@ export default {
   'lock.retryInMin': 'Réessayer dans {m} min',
   'lock.forgotPin': 'Code oublié ?',
   'lock.forgotPattern': 'Schéma oublié ?',
-  'lock.promptTitle': 'Déverrouiller Compta Perso',
+  'lock.promptTitle': 'Déverrouiller Argo',
   'lock.usePin': 'Utiliser le code',
   'lock.usePattern': 'Utiliser le schéma',
   'lock.noDeviceLock': 'Verrouillage d’écran requis',

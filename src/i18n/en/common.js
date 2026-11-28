@@ -46,7 +46,7 @@ export default {
 
   /* -------------------------------- Updater ------------------------------ */
   'updater.title': 'Update available (v{v})',
-  'updater.message': 'A new version of Compta Perso is available. Do you want to download it?',
+  'updater.message': 'A new version of Argo is available. Do you want to download it?',
   'updater.later': 'Later',
   'updater.download': 'Download',
   'update.title': 'New version v{v}',

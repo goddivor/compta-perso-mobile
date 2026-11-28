@@ -8,7 +8,7 @@ export default {
   'settings.sectionData': 'Données',
   'settings.sectionPreferences': 'Préférences',
   'settings.about': 'À propos',
-  'settings.appName': 'Compta Perso',
+  'settings.appName': 'Argo',
   'settings.accounts': 'Comptes',
   'settings.accountsOne': '{n} compte',
   'settings.accountsMany': '{n} comptes',

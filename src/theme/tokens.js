@@ -22,6 +22,8 @@ export const palettes = {
     primary: '#FFD200',
     primary600: '#E6BD00',
     primaryInk: '#1A1714',
+    // Argo launch screen: the native splash and the logo animation (same in both themes)
+    splash: '#161311',
 
     success: '#16A34A',
     successSoft: '#DCFCE7',
@@ -60,6 +62,8 @@ export const palettes = {
     primary: '#FFD200',
     primary600: '#E6BD00',
     primaryInk: '#1A1714',
+    // Argo launch screen: the native splash and the logo animation (same in both themes)
+    splash: '#161311',
 
     success: '#16A34A',
     successSoft: '#16331F',
@@ -123,6 +127,15 @@ export const shadowFab = {
 const THEME_MODE_KEY = 'theme_mode' // 'system' | 'light' | 'dark'
 const ThemeContext = createContext(null)
 
+// The stored theme mode ('system' | 'light' | 'dark'), or null when none is
+// saved or it cannot be read. Also read by the launch splash, which runs
+// before ThemeProvider mounts.
+export function loadThemeMode() {
+  return AsyncStorage.getItem(THEME_MODE_KEY)
+    .then((v) => (v === 'light' || v === 'dark' || v === 'system' ? v : null))
+    .catch(() => null)
+}
+
 function buildTheme(scheme, mode, setMode) {
   const isDark = scheme === 'dark'
   return {
@@ -140,9 +153,7 @@ export function ThemeProvider({ children }) {
   const [mode, setModeState] = useState('system')
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_MODE_KEY).then((v) => {
-      if (v === 'light' || v === 'dark' || v === 'system') setModeState(v)
-    })
+    loadThemeMode().then((v) => { if (v) setModeState(v) })
   }, [])
 
   const setMode = useCallback((m) => {
