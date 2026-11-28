@@ -46,7 +46,7 @@ export default {
 
   /* ------------------------------ Mise à jour ---------------------------- */
   'updater.title': 'Mise à jour disponible (v{v})',
-  'updater.message': 'Une nouvelle version de Compta Perso est disponible. Voulez-vous la télécharger ?',
+  'updater.message': 'Une nouvelle version d’Argo est disponible. Voulez-vous la télécharger ?',
   'updater.later': 'Plus tard',
   'updater.download': 'Télécharger',
   'update.title': 'Nouvelle version v{v}',

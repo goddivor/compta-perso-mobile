@@ -31,7 +31,7 @@ export default {
   'lock.retryInMin': 'Try again in {m} min',
   'lock.forgotPin': 'Forgot PIN?',
   'lock.forgotPattern': 'Forgot pattern?',
-  'lock.promptTitle': 'Unlock Compta Perso',
+  'lock.promptTitle': 'Unlock Argo',
   'lock.usePin': 'Use PIN',
   'lock.usePattern': 'Use pattern',
   'lock.noDeviceLock': 'Screen lock required',

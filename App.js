@@ -11,8 +11,10 @@
 // App lock (optional): LockProvider shows the lock screen above the whole
 // navigation at launch and on return once the delay has passed; the update
 // sheet waits while the app is locked.
+// Launch: LaunchSplash (Argo logo animation) covers the boot; the app mounts
+// under it once the logo is drawn, then the splash opens onto it.
 import { useEffect, useState } from 'react'
-import { View, Text, ActivityIndicator, useColorScheme } from 'react-native'
+import { View, Text, useColorScheme } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
@@ -60,6 +62,7 @@ import OnboardingScreen from './src/screens/OnboardingScreen'
 import FeeRuleFormScreen from './src/screens/FeeRuleFormScreen'
 import LockSettingsScreen from './src/screens/LockSettingsScreen'
 import UpdateModal from './src/components/UpdateModal'
+import { LaunchSplash } from './src/components/LaunchSplash'
 import { getStartupUpdate, dismissUpdateVersion } from './src/updates/updater'
 import { maybeAutoBackup } from './src/backup/googleDrive'
 
@@ -354,25 +357,37 @@ export default function App() {
     return () => { alive = false }
   }, [])
 
-  if (!fontsLoaded || (!dbReady && !dbError)) {
-    // Loading screen while Poppins and the database initialize
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: boot.bg }}>
-        <ActivityIndicator size="large" color={boot.primary600} />
-      </View>
-    )
-  }
+  // The launch splash covers Poppins and database loading, then the app
+  // mounts under it once the logo is drawn
+  const bootReady = fontsLoaded && (dbReady || !!dbError)
+  const [drawn, setDrawn] = useState(false)
+  const [splashDone, setSplashDone] = useState(false)
+  const splash = !splashDone && (
+    <LaunchSplash start={bootReady} onDrawn={() => setDrawn(true)} onDone={() => setSplashDone(true)} />
+  )
 
-  if (dbError) {
-    return (
+  let content = null
+  if (bootReady && drawn && dbError) {
+    content = (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30, backgroundColor: boot.bg }}>
         <Text style={{ color: boot.danger, textAlign: 'center' }}>
           {t('app.dbError', { message: dbError })}
         </Text>
       </View>
     )
+  } else if (bootReady && drawn) {
+    content = <AppTree />
   }
 
+  return (
+    <View style={{ flex: 1, backgroundColor: boot.splash }}>
+      {content}
+      {splash}
+    </View>
+  )
+}
+
+function AppTree() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
