@@ -17,6 +17,7 @@ import { useCountry, useCurrency } from '../registry'
 import { useI18n } from '../i18n'
 import { Flag } from '../components/v2'
 import { SettingsRow, RowSeparator, SectionCard, shortDateTime } from '../components/SettingsRow'
+import { getMixxConfig, subscribeMixxConfig } from '../sms/store'
 import { getCurrentVersion } from '../updates/updater'
 import { useLock } from '../context/LockContext'
 
@@ -32,6 +33,9 @@ export default function SettingsScreen({ navigation }) {
   const [syncCfg, setSyncCfg] = useState(null)
   const [googleAccount, setGoogleAccount] = useState(null)
   const { config: lock } = useLock()
+  // Hidden advanced options (unlocked from About): the Mixx SMS detection
+  const [mixx, setMixx] = useState(null)
+  useEffect(() => { getMixxConfig().then(setMixx); return subscribeMixxConfig(setMixx) }, [])
 
   useFocusData(() => {
     setCounts({ accounts: listAccounts().length, categories: listCategories().length })
@@ -130,6 +134,17 @@ export default function SettingsScreen({ navigation }) {
             onPress={() => navigation.navigate('LanguageSettings')}
           />
         </SectionCard>
+
+        {mixx?.unlocked ? (
+          <SectionCard title={t('settings.advanced')}>
+            <SettingsRow
+              icon="chatbox-ellipses-outline"
+              title={t('settings.mixxSms')}
+              subtitle={mixx.enabled ? t('mixx.on') : t('mixx.off')}
+              onPress={() => navigation.navigate('MixxSms')}
+            />
+          </SectionCard>
+        ) : null}
 
         <SectionCard title={t('settings.about')}>
           <SettingsRow
