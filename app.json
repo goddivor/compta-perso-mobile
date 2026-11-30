@@ -13,6 +13,7 @@
       "package": "com.divor.comptaperso",
       "permissions": [
         "REQUEST_INSTALL_PACKAGES",
+        "READ_SMS",
         "USE_BIOMETRIC",
         "USE_FINGERPRINT"
       ],

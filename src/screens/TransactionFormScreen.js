@@ -10,6 +10,9 @@
 // and deleting keep using the regular helpers (they never touch that column).
 // Fees are ALWAYS typed freely: the account's fee rules are only chips that
 // fill the field when tapped, nothing is applied by default.
+// With `route.params.prefill` (Mixx SMS detection) a NEW row opens filled in
+// with a banner naming the SMS (`smsRef`, `smsTime`); saving it marks that
+// SMS handled so it is never offered again. Nothing is saved without Enregistrer.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, TextInput, ScrollView, Pressable, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -36,6 +39,7 @@ import { useRefresh } from '../context/AppContext'
 import { useI18n } from '../i18n'
 import { Select, Chip, LogoTile, CategoryIcon, ConfirmDialog } from '../components/v2'
 import DatePickerSheet from '../components/DatePickerSheet'
+import { markHandled } from '../sms/store'
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 const digits = (v) => String(v ?? '').replace(/\D/g, '').slice(0, 12)
@@ -140,6 +144,9 @@ export default function TransactionFormScreen({ navigation, route }) {
   const refresh = useRefresh()
   const txId = route.params?.id ?? null
   const sessionId = route.params?.sessionId ?? null
+  const prefill = route.params?.prefill ?? null
+  const smsRef = route.params?.smsRef ?? null
+  const smsTime = route.params?.smsTime ?? null
 
   const [accounts, setAccounts] = useState([])
   const [categories, setCategories] = useState([])
@@ -170,6 +177,18 @@ export default function TransactionFormScreen({ navigation, route }) {
       setLegs(loaded.legs)
       setExact(loaded.exact)
       setForm(loaded.form)
+    } else if (prefill) {
+      setForm({
+        ...emptyForm,
+        mode: prefill.mode,
+        account_id: prefill.account_id ?? accs[0]?.id ?? '',
+        linked_account_id: prefill.linked_account_id ?? '',
+        amount: digits(prefill.amount),
+        fees: prefill.fees ? digits(prefill.fees) : '',
+        category_id: prefill.category_id ?? '',
+        date: prefill.date || today(),
+        description: prefill.description || '',
+      })
     } else {
       setForm({ ...emptyForm, account_id: route.params?.defaultAccountId || accs[0]?.id || '' })
     }
@@ -285,6 +304,7 @@ export default function TransactionFormScreen({ navigation, route }) {
         if (isTransfer) createPair()
         else if (sessionId) addForecastTransaction({ session_id: sessionId, ...simple })
         else createTransaction(simple)
+        if (smsRef) markHandled(smsRef).catch((e) => console.warn('mixx: mark handled failed', e?.message || e))
       } else if (wasTransfer && isTransfer) {
         // The category lives on the debit leg; the credit leg keeps its own,
         // unless it was the one shown (then it moves to the debit leg)
@@ -371,6 +391,17 @@ export default function TransactionFormScreen({ navigation, route }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          {smsRef ? (
+            <View style={[styles.smsBanner, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="chatbox-ellipses-outline" size={20} color={colors.ink} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.smsTitle, { color: colors.ink }]}>{t('mixx.filledFrom')}</Text>
+                <Text style={[styles.smsSub, { color: colors.content }]}>
+                  {smsTime ? t('mixx.refLine', { ref: smsRef, time: smsTime }) : t('mixx.refLineNoTime', { ref: smsRef })}
+                </Text>
+              </View>
+            </View>
+          ) : null}
           {/* Amount */}
           <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: focus === 'amount' ? colors.primary600 : colors.line, borderWidth: focus === 'amount' ? 2 : 1 }]}>
             <Text style={[styles.heroLabel, { color: colors.muted }]}>{t('form.amount')}</Text>
@@ -384,7 +415,7 @@ export default function TransactionFormScreen({ navigation, route }) {
                 keyboardType="number-pad"
                 placeholder="0"
                 placeholderTextColor={colors.faint}
-                autoFocus={!txId}
+                autoFocus={!txId && !prefill}
                 selectionColor={colors.primary600}
                 accessibilityLabel={t('form.amount')}
                 style={[styles.heroInput, { color: colors.ink }]}
@@ -592,6 +623,9 @@ export default function TransactionFormScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  smsBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14 },
+  smsTitle: { fontFamily: fonts.semibold, fontSize: 13 },
+  smsSub: { fontFamily: fonts.regular, fontSize: 12 },
   body: { padding: 16, gap: 16, paddingBottom: 24 },
   label: { fontFamily: fonts.medium, fontSize: 13, marginLeft: 4, marginBottom: 6 },
   hero: { borderRadius: radius.xxl, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10 },

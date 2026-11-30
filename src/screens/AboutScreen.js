@@ -1,10 +1,12 @@
 // "À propos" sub-screen (v2): identity, update status + check against GitHub
 // Releases, the latest release notes (sub-titles and grey bullets) and links.
-import { useEffect, useMemo, useState } from 'react'
-import { View, Text, ScrollView, ActivityIndicator, Linking, Pressable, StyleSheet } from 'react-native'
+// 7 taps on the version line unlock the hidden advanced options (Settings ›
+// Avancé, currently the Mixx SMS detection); a toast confirms it once.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { View, Text, ScrollView, ActivityIndicator, Linking, Pressable, StyleSheet, ToastAndroid } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useTheme, fonts, radius } from '../theme/tokens'
+import { useTheme, fonts } from '../theme/tokens'
 import { useT } from '../i18n'
 import UpdateModal from '../components/UpdateModal'
 import { SettingsRow, RowSeparator, SectionCard } from '../components/SettingsRow'
@@ -14,7 +16,10 @@ import {
   releaseInfoFromCache,
   getCurrentVersion,
 } from '../updates/updater'
+import { getMixxConfig, updateMixxConfig } from '../sms/store'
+import { ArgoTile } from '../components/ArgoTile'
 
+const UNLOCK_TAPS = 7
 const WEBSITE_URL = 'https://goddivor.github.io/compta-perso/'
 const GITHUB_URL = 'https://github.com/goddivor/compta-perso-mobile'
 
@@ -45,6 +50,15 @@ export default function AboutScreen() {
   // Raw release notes (null = loading, '' = none)
   const [notes, setNotes] = useState(null)
   const [showUpdate, setShowUpdate] = useState(false)
+  const taps = useRef(0)
+  const onVersionTap = async () => {
+    taps.current += 1
+    if (taps.current !== UNLOCK_TAPS) return
+    const cfg = await getMixxConfig()
+    if (cfg.unlocked) return
+    await updateMixxConfig({ unlocked: true })
+    ToastAndroid.show(t('about.unlocked'), ToastAndroid.SHORT)
+  }
 
   // Release notes come from the persisted cache first (instant, no network);
   // we fetch only when there is no cache yet.
@@ -100,13 +114,13 @@ export default function AboutScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['bottom']}>
       <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingBottom: 40, gap: 18 }}>
         <View style={{ alignItems: 'center', gap: 6, paddingVertical: 10 }}>
-          <View style={[styles.logo, { backgroundColor: colors.primary }]}>
-            <Text style={{ fontFamily: fonts.extrabold, fontSize: 26, color: colors.primaryInk }}>CP</Text>
-          </View>
+          <ArgoTile size={68} />
           <Text style={{ fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink }}>{t('settings.appName')}</Text>
-          <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: colors.muted }}>
-            {t('about.version', { v: version })}
-          </Text>
+          <Pressable onPress={onVersionTap} hitSlop={12} accessibilityRole="text">
+            <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: colors.muted }}>
+              {t('about.version', { v: version })}
+            </Text>
+          </Pressable>
         </View>
 
         <View style={{ gap: 10 }}>
@@ -200,7 +214,6 @@ function StatusTile({ icon, bg, fg }) {
 }
 
 const styles = StyleSheet.create({
-  logo: { width: 68, height: 68, borderRadius: radius.xl + 4, alignItems: 'center', justifyContent: 'center' },
   statusTile: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
   tonal: {
