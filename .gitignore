@@ -45,3 +45,6 @@ android/app/build/
 android/build/
 android/.gradle/
 android/app/debug.keystore
+
+# Local Expo modules: Gradle output
+modules/*/android/build/
