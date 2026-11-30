@@ -11,13 +11,15 @@
 // App lock (optional): LockProvider shows the lock screen above the whole
 // navigation at launch and on return once the delay has passed; the update
 // sheet waits while the app is locked.
+// Mixx SMS detection (hidden option): useMixxDetection offers the pending
+// Mixx transactions once the profile is ready and the app unlocked.
 // Launch: LaunchSplash (Argo logo animation) covers the boot; the app mounts
 // under it once the logo is drawn, then the splash opens onto it.
 import { useEffect, useState } from 'react'
 import { View, Text, useColorScheme } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native'
+import { NavigationContainer, DefaultTheme, DarkTheme, useNavigationContainerRef } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -63,6 +65,9 @@ import FeeRuleFormScreen from './src/screens/FeeRuleFormScreen'
 import LockSettingsScreen from './src/screens/LockSettingsScreen'
 import UpdateModal from './src/components/UpdateModal'
 import { LaunchSplash } from './src/components/LaunchSplash'
+import { MixxDetectSheet } from './src/components/MixxDetectSheet'
+import { useMixxDetection } from './src/sms/useMixxDetection'
+import MixxSmsScreen from './src/screens/MixxSmsScreen'
 import { getStartupUpdate, dismissUpdateVersion } from './src/updates/updater'
 import { maybeAutoBackup } from './src/backup/googleDrive'
 
@@ -154,7 +159,11 @@ function Root() {
   // cover it. Re-checked on each navigation change (Onboarding ends with
   // navigation.reset).
   const [profileReady, setProfileReady] = useState(() => !initialState && profileComplete())
+  const navRef = useNavigationContainerRef()
+  const [updateOpen, setUpdateOpen] = useState(false)
+  const mixx = useMixxDetection({ navRef, active: profileReady && !locked && !updateOpen })
   const onNavStateChange = (state) => {
+    mixx.onNavChange()
     if (profileReady) return
     const onboardingOpen = !!state?.routes?.some((r) => r.name === 'Onboarding')
     if (!onboardingOpen && profileComplete()) setProfileReady(true)
@@ -164,6 +173,8 @@ function Root() {
   // newer, non-dismissed version exists, open the in-app update sheet
   // (download + install without leaving the app).
   const [updateInfo, setUpdateInfo] = useState(null)
+  // The Mixx detection sheet waits while the update sheet is up
+  useEffect(() => { setUpdateOpen(!!updateInfo) }, [updateInfo])
   useEffect(() => {
     if (!profileReady) return undefined
     let alive = true
@@ -224,7 +235,7 @@ function Root() {
   }
 
   return (
-    <NavigationContainer theme={navTheme} initialState={initialState} onStateChange={onNavStateChange}>
+    <NavigationContainer ref={navRef} theme={navTheme} initialState={initialState} onStateChange={onNavStateChange} onReady={mixx.onReady}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack.Navigator>
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
@@ -308,6 +319,11 @@ function Root() {
           component={AboutScreen}
           options={{ title: t('nav.about'), ...stackHeader }}
         />
+        <Stack.Screen
+          name="MixxSms"
+          component={MixxSmsScreen}
+          options={{ title: t('mixx.title'), ...stackHeader }}
+        />
       </Stack.Navigator>
 
       <UpdateModal
@@ -319,6 +335,7 @@ function Root() {
         }}
         onClose={() => setUpdateInfo(null)}
       />
+      <MixxDetectSheet {...mixx.sheet} />
     </NavigationContainer>
   )
 }

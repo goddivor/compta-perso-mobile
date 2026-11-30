@@ -13,8 +13,9 @@ import categories from './fr/categories'
 import stats from './fr/stats'
 import report from './fr/report'
 import lock from './fr/lock'
+import mixx from './fr/mixx'
 
 // Area name → its dictionary (index.js checks for duplicate keys in development)
-export const areas = { common, onboarding, home, transactions, txform, accounts, filter, simulations, settings, categories, stats, report, lock }
+export const areas = { common, onboarding, home, transactions, txform, accounts, filter, simulations, settings, categories, stats, report, lock, mixx }
 
 export default Object.assign({}, ...Object.values(areas))

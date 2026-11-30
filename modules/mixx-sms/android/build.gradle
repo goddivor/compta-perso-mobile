@@ -1,0 +1,16 @@
+// Local Expo module: reads Mixx by Yas SMS for the hidden Mixx detection option.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.divor.comptaperso'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.mixxsms"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

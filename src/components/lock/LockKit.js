@@ -8,6 +8,7 @@ import { View, Text, Pressable, Animated, PanResponder, AccessibilityInfo, Vibra
 import Svg, { Circle, Polyline } from 'react-native-svg'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme, fonts } from '../../theme/tokens'
+import { ArgoTile } from '../ArgoTile'
 import { useT } from '../../i18n'
 
 /* ------------------------------ Reduced motion --------------------------- */
@@ -70,12 +71,7 @@ export function PrimaryButton({ title, onPress, disabled }) {
 }
 
 export function AppMark() {
-  const { colors } = useTheme()
-  return (
-    <View style={[styles.mark, { backgroundColor: colors.primary }]} accessible={false}>
-      <Ionicons name="wallet" size={34} color={colors.primaryInk} />
-    </View>
-  )
+  return <ArgoTile size={64} />
 }
 
 /* --------------------------------- Switch -------------------------------- */
@@ -305,7 +301,6 @@ const styles = StyleSheet.create({
   iconbtn: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   btn: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, flex: 1 },
   btnText: { fontFamily: fonts.semibold, fontSize: 15 },
-  mark: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   track: { width: 52, height: 32, borderRadius: 16, justifyContent: 'center' },
   thumbOn: { position: 'absolute', left: 24, width: 24, height: 24, borderRadius: 12 },
   thumbOff: { position: 'absolute', left: 6, width: 16, height: 16, borderRadius: 8 },
